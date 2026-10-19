@@ -1,0 +1,8 @@
+// Dependency-free PNG encoder for the original compass app icon.
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
+const table=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+function crc(buf){let n=0xffffffff;for(const b of buf)n=table[(n^b)&255]^(n>>>8);return(n^0xffffffff)>>>0;}
+function chunk(type,data){const t=Buffer.from(type),n=Buffer.alloc(4),c=Buffer.alloc(4);n.writeUInt32BE(data.length);c.writeUInt32BE(crc(Buffer.concat([t,data])));return Buffer.concat([n,t,data,c]);}
+function inside(x,y,points){let yes=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [a,b]=points[i],[c,d]=points[j];if(((b>y)!==(d>y))&&x<(c-a)*(y-b)/(d-b)+a)yes=!yes;}return yes;}
+function pixel(x,y){let c=[37,61,51];const r=Math.hypot(x-64,y-64);if(Math.abs(r-42)<1.5)c=[232,223,187];if(inside(x,y,[[77,36],[72,72],[51,92],[56,56]]))c=[216,115,82];if(inside(x,y,[[77,36],[56,56],[72,72]]))c=[255,240,199];if(r<6)c=[37,61,51];return c;}
+for(const size of [192,512]){const data=Buffer.alloc(size*(size*3+1));for(let y=0;y<size;y++){const start=y*(size*3+1);for(let x=0;x<size;x++){const color=[0,0,0];for(let j=0;j<2;j++)for(let i=0;i<2;i++){const p=pixel((x+(i+.5)/2)/size*128,(y+(j+.5)/2)/size*128);for(let k=0;k<3;k++)color[k]+=p[k]/4;}for(let k=0;k<3;k++)data[start+1+x*3+k]=Math.round(color[k]);}}const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(size,0);ihdr.writeUInt32BE(size,4);ihdr[8]=8;ihdr[9]=2;const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(data)),chunk('IEND',Buffer.alloc(0))]);fs.writeFileSync(path.resolve(__dirname,`../assets/icon-${size}.png`),png);}console.log('Created 192px and 512px app icons.');

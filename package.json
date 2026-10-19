@@ -1,0 +1,6 @@
+{
+  "name": "poken-hunters", "version": "1.0.0", "private": true,
+  "description": "A Pokemon expedition roguelite for desktop and mobile. Offline, buildless and noncommercial.",
+  "scripts": {"start": "node tools/serve.cjs", "test": "node --test tests/core.test.cjs", "check": "node tools/check.cjs"},
+  "engines": {"node": ">=18"}, "license": "SEE LICENSE IN LICENSE-NONCOMMERCIAL.md"
+}

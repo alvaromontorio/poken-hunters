@@ -1,0 +1,11 @@
+/* Original, synthesized soundscape. No recordings or external audio requests. */
+(() => {
+  class Audio {
+    constructor(){this.ctx=null;this.enabled=true;this.next=0;this.step=0;this.running=false;}
+    unlock(){try{if(!this.ctx){this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.14;this.master.connect(this.ctx.destination);}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}catch{this.enabled=false;}}
+    tone(freq,duration=.15,type='sine',volume=.3,delay=0,end){if(!this.ctx||!this.enabled||this.ctx.state!=='running')return;const start=this.ctx.currentTime+delay,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,start);if(end)o.frequency.exponentialRampToValueAtTime(Math.max(20,end),start+duration);g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(volume,start+.012);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(this.master);o.start(start);o.stop(start+duration+.03);o.onended=()=>{o.disconnect();g.disconnect();};}
+    play(name){if(!this.enabled)return;const notes={click:[660,.08,'sine',.35],dash:[420,.16,'triangle',.25,0,120],hurt:[130,.2,'sawtooth',.3,0,60],attack:[850,.07,'triangle',.08,0,450],supply:[740,.18,'triangle',.3],heal:[440,.4,'sine',.4,0,880],burst:[140,.5,'triangle',.4,0,740]};if(notes[name])this.tone(...notes[name]);if(['capture','level','beacon','win','evolve'].includes(name)){const melody=name==='win'?[523,659,784,1046]:name==='capture'?[587,740,880,1175]:[440,554,659];melody.forEach((n,i)=>this.tone(n,.3,'triangle',.4,i*.1));}if(name==='boss'){this.tone(110,.9,'sawtooth',.25);this.tone(146.8,.9,'triangle',.3,.15);}if(name==='lose'){this.tone(330,.4,'triangle',.35);this.tone(261,.6,'triangle',.35,.3);}}
+    update(active){if(!this.ctx||!this.enabled||!active||this.ctx.state!=='running')return;const now=this.ctx.currentTime;if(now<this.next)return;this.next=now+.45;const tune=[0,7,12,7,4,7,11,7,2,7,12,14,11,7,4,2],note=tune[this.step%tune.length];if(this.step%2===0)this.tone(220*Math.pow(2,note/12),.65,'sine',.09);if(this.step%8===0)this.tone(110*Math.pow(2,(this.step%16===0?0:5)/12),1.7,'triangle',.08);this.step++;}
+  }
+  H.Audio=Audio;
+})();
