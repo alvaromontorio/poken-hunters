@@ -1,4 +1,4 @@
-/* Poken Hunters 1.0.0. Separate scope and cache, with online update support. */
+/* Poken Hunters 2.0.0. Separate scope and cache, with online update support. */
 importScripts('./assets/cache-list.js');
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(self.HUNTERS_CACHE);for(let i=0;i<self.HUNTERS_ASSETS.length;i+=24)await cache.addAll(self.HUNTERS_ASSETS.slice(i,i+24));await self.skipWaiting();})());});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('poken-hunters-')&&k!==self.HUNTERS_CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

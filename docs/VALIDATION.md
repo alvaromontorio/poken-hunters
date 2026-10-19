@@ -1,50 +1,27 @@
-# Validación · primera versión
+# Validación · revisión 2: pixel art y hordas
 
 Fecha: 20 de octubre de 2026.
 
 ## Pruebas automáticas
 
-`node --test tests/core.test.cjs`: **13 pruebas superadas**, sin fallos.
+`npm test`: **21 pruebas superadas**, sin fallos. Cubren movimiento, límites, tipos y críticos, captura y consumo de Poké Balls, validación del guardado, pausa, progresión, evolución, obtención de especies y regresiones de la simulación base.
 
-Cubren validación del guardado; generación reproducible y acceso a los objetivos; movimiento diagonal y límites; tipos y críticos; captura, distancia y consumo de Poké Balls; esquiva e invulnerabilidad; pausa de las elecciones de nivel; evolución; los tres ciclos baliza → guardián → extracción; pausa; eventos, límites de población y fin por tiempo; disponibilidad de sprites; y obtención de todas las especies de la Pokédex.
+Las ocho pruebas específicas del modo activo comprueban: inicio sin balizas ni extracción; los tres jefes temporizados y victoria inmediata al vencer al último en cada bioma; derrota al agotar el tiempo; bloqueo del siguiente jefe mientras vive el anterior; selección válida de las tres mejoras nuevas; curación por absorción sin duplicación; alcance correcto del anillo de fuego; y cobertura de árboles y rocas frente a proyectiles enemigos.
 
-`node tools/check.cjs`: sintaxis de todos los scripts de `src`, 79 especies válidas, 158 hojas obligatorias Idle/Walk y **807 entradas** de la caché verificadas. El paquete incluye además las animaciones de ataque y variantes shiny disponibles.
+`node tools/check.cjs`: scripts válidos, 79 especies, 158 hojas obligatorias Idle/Walk y **817 entradas de caché** verificadas. También se incluyen animaciones de ataque y variantes shiny.
 
-`node tools/balance.cjs`: simulaciones de partidas completas con navegación alrededor de obstáculos, combate automático, captura, habilidad y evasión de peligros. No se fuerza daño al guardián ni se da invulnerabilidad al jugador.
+`tools/balance.cjs` simula partidas con navegación, recogida de experiencia, capturas, selección de mejoras, movimiento alrededor de jefes y esquiva de peligros. No aplica daño forzado al jefe ni invulnerabilidad ilimitada al jugador. Las simulaciones verificaron victorias en los tres mapas: Bosque Alba en 256 s sin mejoras de campamento; Caldera Carmesí en 243 s con mejoras 3/3/2; y Santuario Lunar en 247 s con mejoras 5/5/2. La última comprobación verifica también la cobertura de árboles frente a disparos. Los resultados de un bot no equivalen a pruebas de equilibrio con jugadores humanos.
 
-| Bioma | Configuración | Resultado | Tiempo de simulación |
-|---|---|---|---|
-| Bosque Alba | Pikachu, Squirtle y Bulbasaur; sin mejoras de campamento | Victoria | 49 s |
-| Caldera Carmesí | Squirtle con Pikachu y Charmander; mejoras 3/3/2 | Victoria | 38 s |
-| Santuario Lunar | Riolu con Pikachu y Charmander; mejoras 3/3/2 | Victoria | 117 s |
+## Navegador y móvil
 
-Una comprobación adicional con los seis líderes iniciales completó Bosque Alba con cada uno, sin mejoras permanentes, entre 42 y 57 segundos de simulación. Estas pruebas comprueban que los recorridos y combates son posibles; no representan tiempos esperados de una persona explorando por primera vez ni sustituyen pruebas con jugadores.
+Se ha comprobado el menú nuevo, su escenario GBA animado, el inicio del modo de hordas y el contador de oleadas/jefes. Se han comprobado los viewports de 390 × 844, 360 × 740 y 844 × 390 mediante el iframe de prueba, además de la presentación de escritorio. Se verificaron teclado, arrastre de joystick, esquiva, habilidad, pausa y continuación. En una partida móvil se capturó un Ekans desde el botón: el contador pasó a una captura, se consumió una Poké Ball, se unió como acompañante y apareció posteriormente la elección de mejora al subir de nivel.
 
-## Navegador
-
-Se han realizado comprobaciones interactivas en el navegador de Codex:
-
-- Menú, Pokédex, ficha de especie, elección de líder y persistencia después de recargar.
-- Inicio, movimiento con teclado, ataque automático, esquiva, habilidad, pausa, continuación, retirada y pantalla de recompensas.
-- Cambio entre tamaños móviles de **390 × 844**, **360 × 740** y **844 × 390** mediante un iframe con viewport independiente. HUD, minimapa, controles y diálogos dentro de los límites de la pantalla.
-- Arrastre de puntero para el joystick, liberación del puntero y botones de habilidad y esquiva.
-- Pausa al perder foco o cambiar el tamaño durante las comprobaciones.
-
-Son pruebas de navegador en escritorio con viewports móviles; no se ha probado físicamente un teléfono iOS o Android ni la interacción multitáctil con dos dedos en hardware.
+Son comprobaciones de navegador con viewports móviles; no se ha probado físicamente un dispositivo iOS o Android ni dos dedos simultáneos en hardware. Las capturas de la revisión 2 se incluyen en `docs/screenshots/v2-*`.
 
 ## Sin conexión
 
-La versión final se cargó en un servidor de prueba independiente y se esperó a **LISTO SIN RED**. Después se detuvo completamente ese servidor. Se recargó el juego, se conservó el líder elegido y se inició y movió una nueva partida con sus tres Pokémon desde la caché. El servidor principal de vista previa permaneció activo.
+La comprobación utiliza un servidor de prueba independiente. Tras esperar a LISTO SIN RED se detiene el proceso del servidor, se recarga la aplicación y se inicia una partida desde la caché. El servidor de vista previa principal permanece disponible. Se verifican tanto las hojas de Pokémon como los nuevos tiles y scripts del modo de hordas.
 
-## Conservación del original
+## Original
 
-El repositorio original conserva el commit `5d209c45703d69a14701752598399c43cc460e08`, sus remotos y el mismo listado de archivos sin seguimiento que mostraba antes del trabajo. No se ha copiado su directorio `.git`, backend, Firebase ni información de cuentas al repositorio nuevo.
-
-## Capturas
-
-Las capturas se obtuvieron del navegador durante la revisión:
-
-- [Campamento](screenshots/campamento.png)
-- [Combate en escritorio](screenshots/combate-escritorio.png)
-- [Móvil vertical](screenshots/mobile-portrait.png)
-- [Móvil horizontal](screenshots/mobile-landscape.png)
+El juego original conserva el commit `5d209c45703d69a14701752598399c43cc460e08`, remotos y listado de archivos pendientes que tenía antes del trabajo. Todo el desarrollo se encuentra en el repositorio independiente `alvaromontorio/poken-hunters`.

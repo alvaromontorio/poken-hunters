@@ -11,3 +11,7 @@ recogidas en CREDITS.md. La fuente Pixelify Sans se distribuye bajo SIL OFL 1.1,
 incluida en assets/fonts/OFL.txt.
 
 Véanse CREDITS.md y CREDITS-POKEN-HUNTERS.md para la procedencia de los recursos.
+
+El terreno GBA de assets/terrain conserva los derechos de Nintendo, Creatures
+Inc. y GAME FREAK. Su procedencia y datos originales están documentados en
+assets/terrain/README.md; la licencia del código no cambia esos derechos.

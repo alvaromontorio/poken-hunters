@@ -1,13 +1,13 @@
 {
   "name": "Poken Hunters",
   "short_name": "Hunters",
-  "description": "Expediciones Pokémon en el archipiélago Aurora",
+  "description": "Pixel art, hordas Pokemon, evoluciones y jefes para escritorio y movil",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#253d33",
-  "theme_color": "#253d33",
+  "background_color": "#253b55",
+  "theme_color": "#253b55",
   "lang": "es",
   "icons": [
     {
@@ -21,11 +21,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
     }
   ]
 }

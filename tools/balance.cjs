@@ -1,7 +1,7 @@
-const fs=require('node:fs'),vm=require('node:vm');process.chdir(require('node:path').resolve(__dirname,'..'));global.window=globalThis;for(const f of ['sprite-data','data','core'])vm.runInThisContext(fs.readFileSync('src/'+f+'.js','utf8'),{filename:f});
+const fs=require('node:fs'),vm=require('node:vm');process.chdir(require('node:path').resolve(__dirname,'..'));global.window=globalThis;for(const f of ['sprite-data','data','core','survival'])vm.runInThisContext(fs.readFileSync('src/'+f+'.js','utf8'),{filename:f});
 const result=[];
-for(let biome=0;biome<3;biome++){
- const save=H.defaultSave();save.squad=[7,1];if(biome>0){save.upgrades={power:3,vitality:3,research:2};save.selected=biome===1?7:447;save.squad=[25,4];}
+for(const biome of (process.argv.includes("--lunar")?[2]:[0,1,2])){
+ const save=H.defaultSave();save.squad=[7,1];if(biome>0){save.upgrades={power:biome===2?5:3,vitality:biome===2?5:3,research:2};save.selected=biome===1?7:25;save.squad=[4,1];}
  const r=new H.Run({biome,seed:120+biome,save});
  const cell=24,n=96,blocked=new Set();
  for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const px=x*cell+cell/2,py=y*cell+cell/2;if(r.world.objects.some(o=>Math.hypot(o.x-px,o.y-py)<o.radius+20))blocked.add(y*n+x);}
@@ -11,8 +11,8 @@ for(let biome=0;biome<3;biome++){
  let path=[],nextPath=0;
  for(let i=0;i<420*30&&r.state!=='ended';i++){
   if(r.state==='choice'){const choice=['regen','power','haste','vitality','multishot','crit','speed','magnet'].map(id=>r.choices.find(c=>c.id===id)).find(Boolean);r.choose(choice.id);continue;}
-  const p=r.player;let target=r.portal||r.world.beacons.filter(b=>!b.active).sort((a,b)=>H.dist(a,p)-H.dist(b,p))[0];
-  if(!target&&r.boss&&!r.boss.dead){const angle=r.time*.65;target={x:H.clamp(r.boss.x+Math.cos(angle)*210,100,H.SIZE-100),y:H.clamp(r.boss.y+Math.sin(angle)*210,100,H.SIZE-100)};}
+  const p=r.player;let target=r.pickups.filter(x=>H.dist(x,p)<240).sort((a,b)=>H.dist(a,p)-H.dist(b,p))[0]||{x:1152+Math.cos(r.time*.21)*360,y:1152+Math.sin(r.time*.21)*360};
+  if(r.boss&&!r.boss.dead){const angle=r.time*.65;target={x:H.clamp(r.boss.x+Math.cos(angle)*210,100,H.SIZE-100),y:H.clamp(r.boss.y+Math.sin(angle)*210,100,H.SIZE-100)};}
   let ix=0,iy=0;
   if(target&&H.dist(p,target)>(target.kind==='beacon'?65:r.portal?45:35)){
    if(r.time>nextPath||!path.length){path=findPath(target);nextPath=r.time+1.1;}
@@ -23,6 +23,6 @@ for(let biome=0;biome<3;biome++){
   if(r.enemies.some(e=>e.dazed&&H.dist(e,p)<230))r.capture();
   r.update(1/30,{x:ix,y:iy});
  }
- result.push({biome:r.biome.name,won:r.won,time:Math.round(r.time),hp:Math.round(r.player.hp),level:r.level,beacons:r.world.beacons.filter(b=>b.active).length,bossHp:Math.round(r.boss?.hp||0),kills:r.kills,captures:r.captured.length});
+ result.push({biome:r.biome.name,won:r.won,time:Math.round(r.time),hp:Math.round(r.player.hp),level:r.level,bosses:r.bossesDefeated,wave:r.wave,bossHp:Math.round(r.boss?.hp||0),kills:r.kills,captures:r.captured.length});
 }
 console.log(JSON.stringify(result,null,2));
