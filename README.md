@@ -1,8 +1,10 @@
-# Poken Hunters · 2.0
+# Poken Hunters · 2.0.1
 
 **Acción, hordas y pixel art Pokémon.** Muévete, deja que tu equipo ataque automáticamente y construye una combinación de mejoras capaz de arrasar el campo de batalla.
 
 Esta revisión vuelve al género del juego original. Sustituye la primera propuesta de expediciones por seis oleadas y tres jefes. El escenario utiliza tiles de 16 píxeles de la época GBA; el mundo se dibuja a resolución reducida y se amplía sin suavizado. Menús, HUD y mejoras siguen una estética de videojuego retro.
+
+La revisión 2.0.1 corrige el montaje de árboles y agua, la carga de animaciones y los solapamientos del HUD. Guarda el terreno en una caché gráfica, elimina desenfoques por proyectil, consulta colisiones por celdas y usa pasos de simulación independientes de los FPS con interpolación visual.
 
 ## Jugar
 

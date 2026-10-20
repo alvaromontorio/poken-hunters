@@ -1,6 +1,6 @@
 {
   "name": "poken-hunters",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Pokemon horde survival with authentic pixel art for desktop and mobile",
   "scripts": {

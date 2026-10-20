@@ -32,7 +32,17 @@
     shoot(actor,damageScale=1){const targets=this.enemies.filter(e=>!e.dead&&!e.dazed&&dist(e,actor)<440).sort((a,b)=>dist(a,actor)-dist(b,actor));if(!targets.length)return false;const type=H.type(actor.dex),target=targets[0],base=(15+this.level*2.6)*this.player.power*(1+this.boons.power*.22)*damageScale;actor.attackTime=.25;actor.dir=H.angleDir(Math.atan2(target.y-actor.y,target.x-actor.x));const crit=this.random()<.05+this.boons.crit*.15;
       if(type==='electric'){let prev=actor;for(const e of targets.slice(0,3+this.boons.multishot)){if(prev!==actor&&dist(prev,e)>200)break;this.addEffect('lightning',prev.x,prev.y-18,H.color(actor.dex),{tx:e.x,ty:e.y-18,life:.22});this.damage(e,base*.82,type,crit);prev=e;}}
       else{const count=Math.min(8,(type==='water'?3:1)+Math.floor((this.level-1)/4)+Math.min(this.boons.multishot,5));for(let i=0;i<count;i++){if(this.shots.length>=180)break;const a=Math.atan2(target.y-actor.y,target.x-actor.x)+(i-(count-1)/2)*.15;this.shots.push({x:actor.x,y:actor.y-12,vx:Math.cos(a)*350,vy:Math.sin(a)*350,life:1.5,damage:base,type,color:H.color(actor.dex),critical:crit,pierce:['grass','psychic','fighting'].includes(type)?2:0,hit:[],target:type==='normal'?target:null});}}return true;}
-    moveBody(e,dx,dy){const blocked=(x,y)=>this.world.objects.some(o=>Math.abs(o.x-x)<o.radius+10&&Math.abs(o.y-y)<o.radius+10&&Math.hypot(o.x-x,o.y-y)<o.radius+10);const x=clamp(e.x+dx,32,H.SIZE-32),y=clamp(e.y+dy,32,H.SIZE-32);if(!blocked(x,e.y))e.x=x;if(!blocked(e.x,y))e.y=y;}
+    obstaclesAt(x,y){
+      const objects=this.world.objects;
+      if(this._obstacles!==objects||this._obstacleCount!==objects.length){
+        this._obstacles=objects;this._obstacleCount=objects.length;this._obstacleGrid=new Map();
+        for(const o of objects){const r=o.radius+10;for(let cy=Math.floor((o.y-r)/96);cy<=Math.floor((o.y+r)/96);cy++)for(let cx=Math.floor((o.x-r)/96);cx<=Math.floor((o.x+r)/96);cx++){const key=cx+cy*32;let cell=this._obstacleGrid.get(key);if(!cell)this._obstacleGrid.set(key,cell=[]);cell.push(o);}}
+      }
+      return this._obstacleGrid.get(Math.floor(x/96)+Math.floor(y/96)*32)||Run.EMPTY;
+    }
+    blocked(x,y,padding=10){for(const o of this.obstaclesAt(x,y)){const dx=o.x-x,dy=o.y-y,r=o.radius+padding;if(dx*dx+dy*dy<r*r)return true;}return false;}
+    moveBody(e,dx,dy){const x=clamp(e.x+dx,32,H.SIZE-32),y=clamp(e.y+dy,32,H.SIZE-32);if(!this.blocked(x,e.y))e.x=x;if(!this.blocked(e.x,y))e.y=y;}
+
     update(dt,input={x:0,y:0}){if(this.state!=='running')return;dt=clamp(dt,0,.05);this.time+=dt;const p=this.player;this.captureCd=Math.max(0,this.captureCd-dt);for(const k of ['dashCd','burstCd','invuln','attackTime'])p[k]=Math.max(0,p[k]-dt);p.hp=Math.min(p.maxHp,p.hp+this.boons.regen*1.5*dt);
       let ix=input.x||0,iy=input.y||0;const mag=Math.hypot(ix,iy);if(mag>1){ix/=mag;iy/=mag;}p.moving=mag>.06;let speed=p.speed*(1+this.boons.speed*.12);const water=this.world.ponds.some(q=>((p.x-q.x)/q.rx)**2+((p.y-q.y)/q.ry)**2<1);if(water){speed*=.64;if(this.biomeIndex===1)this.hurt(6);}if(p.dashTime>0){p.dashTime-=dt;ix=p.dashX;iy=p.dashY;speed=760;this.addEffect('trail',p.x,p.y,H.color(p.dex),{life:.2,radius:14});}else if(p.moving){p.dir=H.angleDir(Math.atan2(iy,ix));p.dashX=ix/(mag||1);p.dashY=iy/(mag||1);}this.moveBody(p,ix*speed*dt,iy*speed*dt);
       p.attackCd-=dt;if(p.attackCd<=0&&this.shoot(p)){p.attackCd=Math.max(.18,.8*Math.pow(.84,this.boons.haste));this.emit('attack');}
@@ -42,7 +52,7 @@
       for(const e of this.enemies){if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);e.slow=Math.max(0,e.slow-dt);e.attackTime=Math.max(0,e.attackTime-dt);if(e.dazed){e.dazed-=dt;if(e.dazed<=0){e.dazed=0;e.hp=e.maxHp*.45;}continue;}const d=dist(e,p)||1;e.dir=H.angleDir(Math.atan2(p.y-e.y,p.x-e.x));e.moving=d>(e.role==='ranged'?230:25);if(e.moving){const v=e.speed*(e.slow>0?.5:1)*dt;this.moveBody(e,(p.x-e.x)/d*v,(p.y-e.y)/d*v);}if(d<(e.boss?42:24))this.hurt(e.boss?16+this.biomeIndex*4:9+this.biomeIndex*3);e.castCd-=dt;
         if(e.castCd<=0){e.castCd=e.boss?2.8:5;if(e.boss){e.attackTime=.6;for(let i=0;i<3+this.biomeIndex;i++)this.hazards.push({x:p.x+(this.random()-.5)*220,y:p.y+(this.random()-.5)*220,radius:58,timer:1.15,life:1.6,fired:false});if(this.random()<.5)for(let i=0;i<2;i++)this.spawn();}else if(e.role==='ranged'&&d<490){const a=Math.atan2(p.y-e.y,p.x-e.x);this.shots.push({x:e.x,y:e.y-10,vx:Math.cos(a)*160,vy:Math.sin(a)*160,life:3,type:'enemy',color:'#ed9e83',damage:8+this.biomeIndex*3});}}
       }
-      for(const s of this.shots){s.life-=dt;if(s.target&&!s.target.dead&&!s.target.dazed){const a=Math.atan2(s.target.y-s.y,s.target.x-s.x);s.vx+=(Math.cos(a)*350-s.vx)*Math.min(1,dt*6);s.vy+=(Math.sin(a)*350-s.vy)*Math.min(1,dt*6);}s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.type==='enemy'){if(this.world.objects.some(o=>Math.abs(o.x-s.x)<o.radius&&Math.abs(o.y-s.y)<o.radius&&Math.hypot(o.x-s.x,o.y-s.y)<o.radius)){s.life=0;continue;}if(dist(s,p)<19){this.hurt(s.damage);s.life=0;}continue;}for(const e of this.enemies){if(e.dead||e.dazed||s.hit.includes(e.id)||dist(s,e)>(e.boss?38:23))continue;s.hit.push(e.id);this.damage(e,s.damage,s.type,s.critical);if(s.type==='ice')e.slow=2;if(s.type==='fire'||s.type==='ghost'){this.addEffect('ring',s.x,s.y,s.color,{radius:65,life:.3});for(const other of this.enemies)if(other!==e&&dist(s,other)<65)this.damage(other,s.damage*.5,s.type);}if(s.pierce--<=0){s.life=0;break;}}}
+      for(const s of this.shots){s.life-=dt;if(s.target&&!s.target.dead&&!s.target.dazed){const a=Math.atan2(s.target.y-s.y,s.target.x-s.x);s.vx+=(Math.cos(a)*350-s.vx)*Math.min(1,dt*6);s.vy+=(Math.sin(a)*350-s.vy)*Math.min(1,dt*6);}s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.type==='enemy'){if(this.blocked(s.x,s.y,0)){s.life=0;continue;}if(dist(s,p)<19){this.hurt(s.damage);s.life=0;}continue;}for(const e of this.enemies){if(e.dead||e.dazed||s.hit.includes(e.id)||(s.x-e.x)**2+(s.y-e.y)**2>(e.boss?1444:529))continue;s.hit.push(e.id);this.damage(e,s.damage,s.type,s.critical);if(s.type==='ice')e.slow=2;if(s.type==='fire'||s.type==='ghost'){this.addEffect('ring',s.x,s.y,s.color,{radius:65,life:.3});for(const other of this.enemies)if(other!==e&&dist(s,other)<65)this.damage(other,s.damage*.5,s.type);}if(s.pierce--<=0){s.life=0;break;}}}
       for(const h of this.hazards){h.timer-=dt;h.life-=dt;if(h.timer<=0&&!h.fired){h.fired=true;this.addEffect('burst',h.x,h.y,'#f2998b',{radius:h.radius,life:.4});if(dist(h,p)<h.radius)this.hurt(18+this.biomeIndex*7);}}
       for(const item of this.pickups){const d=dist(item,p),reach=90*(1+this.boons.magnet*.6);if(d<reach){const speed=320*dt;item.x+=(p.x-item.x)/(d||1)*speed;item.y+=(p.y-item.y)/(d||1)*speed;}if(d<20){item.dead=true;if(item.kind==='xp')this.gainXp(item.value);else p.hp=Math.min(p.maxHp,p.hp+item.value);}}
       for(const b of this.world.beacons){if(b.active)continue;if(dist(b,p)<78){b.progress+=dt;if(b.progress>=3){b.active=true;this.balls+=2;this.coins+=20;p.hp=Math.min(p.maxHp,p.hp+20);this.gainXp(32);this.addEffect('burst',b.x,b.y,'#f2daa1',{radius:170,life:1});this.emit('beacon',{count:this.world.beacons.filter(b=>b.active).length});if(this.world.beacons.every(b=>b.active)){this.spawn({boss:true,dex:this.biome.boss,x:1152,y:1080});this.emit('boss',{dex:this.biome.boss});}}}else b.progress=Math.max(0,b.progress-dt*.4);}
@@ -54,5 +64,18 @@
     }
   }
   H.angleDir=a=>((Math.round((Math.PI/2-a)/(Math.PI/4))%8)+8)%8;
+  // Fixed simulation steps with a bounded catch-up budget; rendering interpolates between them.
+  class FrameClock {
+    constructor(){this.debt=0;}
+    advance(elapsed,active,step){
+      if(!active){this.debt=0;return 0;}
+      this.debt+=Math.max(0,Math.min(.15,elapsed));let steps=0;
+      while(this.debt+1e-10>=1/60&&steps<9){this.debt=Math.max(0,this.debt-1/60);steps++;if(step()===false){this.debt=0;break;}}
+      return steps;
+    }
+    get alpha(){return this.debt*60;}
+  }
+  H.FrameClock=FrameClock;
+  Run.EMPTY=Object.freeze([]);
   Object.assign(H,{clamp,dist,rng,typeMultiplier,defaultSave,cleanSave,makeWorld:world,Run});
 })();

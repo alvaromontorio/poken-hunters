@@ -1,7 +1,7 @@
 /* Poken Hunters — original expedition design. See CREDITS.md. */
 globalThis.H = globalThis.H || {};
 Object.assign(H, {
-  VERSION:'2.0.0', SIZE:2304,
+  VERSION:'2.0.1', SIZE:2304,
   starters:[25,4,7,1,133,447],
   types:{normal:['Normal','#b2a68a'],fire:['Fuego','#f18a54'],water:['Agua','#6eb9ee'],grass:['Planta','#97c674'],electric:['Eléctrico','#efcf62'],poison:['Veneno','#bb89d1'],flying:['Volador','#b2bdec'],bug:['Bicho','#b0c66b'],ground:['Tierra','#d4b07e'],rock:['Roca','#b7ae83'],psychic:['Psíquico','#ed91b1'],ghost:['Fantasma','#a293d1'],ice:['Hielo','#91d9db'],dragon:['Dragón','#9d9ae8'],dark:['Siniestro','#a89c96'],steel:['Acero','#a9c4c7'],fighting:['Lucha','#dc9a83'],fairy:['Hada','#efb7d3']},
   moves:{electric:['Impactrueno','Tormenta eléctrica','Descargas que saltan entre objetivos.'],fire:['Ascuas','Supernova','Bolas de fuego con daño de área.'],water:['Pistola Agua','Marea creciente','Un abanico de tres proyectiles.'],grass:['Hoja Afilada','Jardín salvaje','Hojas perforantes que buscan a su presa.'],fighting:['Esfera Aural','Pulso de aura','Proyectiles rápidos y penetrantes.'],normal:['Rapidez','Deseo estelar','Estrellas que persiguen a los enemigos.'],psychic:['Psicorrayo','Onda mental','Energía psíquica que atraviesa objetivos.'],ghost:['Bola Sombra','Noche eterna','Orbes explosivos de energía oscura.'],ice:['Nieve Polvo','Cero absoluto','Cristales que ralentizan al enemigo.']},
@@ -27,7 +27,8 @@ Object.assign(H, {
     {id:'regen',icon:'leaf',name:'Raíces de vida',desc:'Recuperas 1,5 PS cada segundo.',color:'#99c88b'}
   ]
 });
-H.dex = id => globalThis.HUNTERS_DEX.find(p => p.dex === Number(id));
+const dexIndex=new Map(globalThis.HUNTERS_DEX.map(p=>[p.dex,p]));
+H.dex = id => dexIndex.get(Number(id));
 H.type = id => H.dex(id)?.types[0] || 'normal';
 H.move = id => H.moves[H.type(id)] || H.moves.normal;
 H.color = id => H.types[H.type(id)]?.[1] || '#f4d17a';
